@@ -130,6 +130,7 @@ body.lock{overflow:hidden}
 .qrbox{background:#fff;border-radius:14px;padding:10px;width:fit-content;margin:6px auto 4px}
 .qrbox img{display:block;width:150px;height:150px}
 .qrcap{text-align:center;font-size:13px;color:var(--muted);margin:0 0 10px!important}
+.sheet .sep{margin:16px 0 8px;font-weight:600;color:var(--gold);font-size:15px}
 .appicon{display:block;width:76px;height:76px;border-radius:18px;margin:0 0 14px;border:1.5px solid var(--gold)}
 @media(prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}}
 </style>
@@ -269,7 +270,7 @@ function maybeInstallPopup(){
   if(popupDone||!installPopupWanted())return;
   if(!installEv&&!isIOS())return;
   popupDone=true;
-  setTimeout(function(){if(installPopupWanted())openModal({type:'install'});},1200);
+  setTimeout(function(){if(installPopupWanted())openModal({type:'promo',auto:true});},1200);
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEv=e;updateInstall();maybeInstallPopup();});
 window.addEventListener('appinstalled',function(){installEv=null;updateInstall();});
@@ -432,45 +433,40 @@ var modalRoot=document.getElementById('modal');
 function openModal(m){ui.modal=m;renderModal();}
 function closeModal(){
   clearTimeout(ui.timer);
-  var inst=ui.modal&&ui.modal.type==='install';
+  var promo=ui.modal&&ui.modal.type==='promo', auto=promo&&ui.modal.auto;
   ui.modal=null;modalRoot.innerHTML='';
   document.body.classList.remove('lock');
-  if(inst){rememberInstallLater();return;}
+  if(promo){if(auto)rememberInstallLater();return;}
   render();
 }
 var SITE_URL='https://bydakocreations-svg.github.io/dako-site/Pere-Noel/';
 var SHARE_TEXT='Père Noël : le tirage au sort de Noël en famille ou entre copains. Ouvre le lien, installe l\'appli sur ton téléphone et fais ton tirage.';
 function shareUrl(){try{return location.origin+location.pathname.replace(/index\.html$/,'');}catch(e){return SITE_URL;}}
-function shareHTML(){
+function shareMsg(m){var e=document.getElementById('sharemsg');if(e)e.textContent=m;}
+function promoHTML(){
   var url=shareUrl();
+  var canInstall=PWA&&!isStandalone()&&(!!installEv||isIOS());
+  var ios=canInstall&&!installEv;
   var wa='https://wa.me/?text='+encodeURIComponent(SHARE_TEXT+' '+url);
+  var share='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
   var qr=(url===SITE_URL)?'<div class="qrbox"><img src="'+QR+'" alt="Code à scanner pour ouvrir l\'appli" width="150" height="150"></div><p class="qrcap">Ou fais scanner ce code</p>':'';
-  return '<img class="appicon" src="icon-192.png" alt="" width="76" height="76"><h3 id="mt">Partage l\'appli avec tes copains</h3>'+
-  '<p>Envoie-leur le lien : chacun fait son propre tirage sur son téléphone.</p>'+
-  '<a class="primary linkbtn" data-primary href="'+wa+'" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>'+
+  var cls=canInstall?'ghost':'primary';
+  var head=canInstall
+    ?'<h3 id="mt">Installe et partage l\'appli</h3><p>Ajoute Père Noël à ton écran d\'accueil : elle s\'ouvre en plein écran et marche même sans connexion. Envoie-la ensuite à tes copains.</p>'
+    :'<h3 id="mt">Partage l\'appli avec tes copains</h3><p>Envoie-leur le lien : chacun fait son propre tirage sur son téléphone.</p>';
+  var inst=!canInstall?'':(ios
+    ?'<p>Pour l\'installer, dans Safari : touche le bouton Partager '+share+' en bas de l\'écran, puis « Sur l\'écran d\'accueil ».</p>'
+    :'<button class="primary" data-primary data-act="install-pop" style="margin-top:4px">Installer l\'appli</button>');
+  return '<img class="appicon" src="icon-192.png" alt="" width="76" height="76">'+head+inst+
+  '<p class="sep">'+(canInstall?'Partage-la avec tes copains':'Partager')+'</p>'+
+  '<a class="'+cls+' linkbtn" '+(canInstall?'':'data-primary ')+'href="'+wa+'" target="_blank" rel="noopener" style="margin-top:0">Envoyer sur WhatsApp</a>'+
   (navigator.share?'<button class="ghost" data-act="share-native">Partager autrement…</button>':'')+
   '<button class="ghost" data-act="share-copy">Copier le lien</button>'+
   '<p class="note" id="sharemsg" role="status" style="margin:10px 0 6px"></p>'+qr+
-  '<button class="ghost" data-act="close">Fermer</button>';
-}
-function shareMsg(m){var e=document.getElementById('sharemsg');if(e)e.textContent=m;}
-function maybeSharePopup(){
-  if(!PWA)return;
-  setTimeout(function(){if(S.result&&!ui.modal)openModal({type:'share'});},1800);
-}
-function installHTML(){
-  var ios=!installEv&&isIOS();
-  var share='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
-  return '<img class="appicon" src="icon-192.png" alt="" width="76" height="76"><h3 id="mt">Installe l\'appli Père Noël</h3>'+
-  '<p>'+(ios
-    ?'Ajoute-la à ton écran d\'accueil : elle s\'ouvre en plein écran et marche même sans connexion.</p><p>Dans Safari, touche le bouton Partager '+share+' en bas de l\'écran, puis « Sur l\'écran d\'accueil ».'
-    :'Ajoute-la à ton écran d\'accueil : elle s\'ouvre en plein écran et marche même sans connexion.')+'</p>'+
-  (ios?'<button class="primary" data-primary data-act="install-later">Compris</button>'
-      :'<button class="primary" data-primary data-act="install-pop">Installer</button><button class="ghost" data-act="install-later">Plus tard</button>');
+  '<button class="ghost" data-act="install-later">'+(ui.modal&&ui.modal.auto?'Plus tard':'Fermer')+'</button>';
 }
 function modalHTML(){
-  if(ui.modal.type==='install')return installHTML();
-  if(ui.modal.type==='share')return shareHTML();
+  if(ui.modal.type==='promo')return promoHTML();
   var m=ui.modal, name=esc(nm(m.id));
   if(m.phase==='confirm'){
     var again=!!S.seen[m.id];
@@ -611,12 +607,12 @@ document.addEventListener('click',function(e){
     case 'launch':
       var res=drawAssign(S.people,buildForbid(S.people),S.noSwap);
       if(!res){ui.err='Aucun tirage possible avec ces règles. Retire quelques interdits'+(S.noSwap?' ou décoche l\'option sur les échanges croisés':'')+'.';renderStep3();break;}
-      S.result=res;S.seen={};ui.url='';ui.blob=null;ui.msg='';ui.confirm='';save();render();window.scrollTo(0,0);maybeSharePopup();break;
+      S.result=res;S.seen={};ui.url='';ui.blob=null;ui.msg='';ui.confirm='';save();render();window.scrollTo(0,0);break;
     case 'install-pop':
       if(installEv){var ev=installEv;ev.prompt();ev.userChoice.then(function(){installEv=null;updateInstall();}).catch(function(){});}
       closeModal();break;
     case 'install-later':closeModal();break;
-    case 'share-open':openModal({type:'share'});break;
+    case 'share-open':openModal({type:'promo',auto:false});break;
     case 'share-native':
       if(navigator.share)navigator.share({title:'Père Noël',text:SHARE_TEXT,url:shareUrl()}).catch(function(){});
       break;

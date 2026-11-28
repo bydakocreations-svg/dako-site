@@ -20,11 +20,9 @@ Tirage au sort de Noël pour la famille ou les amis. Application web installable
 - **Android (Chrome)** : bouton « Installer l'appli sur ce téléphone » en bas de la première page, ou menu du navigateur, « Installer l'application ».
 - **iPhone (Safari)** : bouton Partager, puis « Sur l'écran d'accueil ».
 
-Une fenêtre propose l'installation à la première ouverture (« Plus tard » la masque pendant 14 jours). Une fois installée, l'appli s'ouvre en plein écran et marche sans réseau.
+Une seule fenêtre s'ouvre à la première ouverture : elle propose d'installer l'appli et de la partager avec les copains (envoi sur WhatsApp, copie du lien, code à scanner). « Plus tard » la masque pendant 14 jours. Le bouton « Partager l'appli avec les copains », sur la première page et en bas de l'écran de résultat, rouvre la même fenêtre.
 
-## Partager l'appli
-
-Après un tirage, une fenêtre propose de partager l'appli avec les copains : envoi sur WhatsApp, copie du lien ou code à scanner. Le bouton « Partager l'appli avec les copains » reste disponible sur la première page et en bas de l'écran de résultat.
+Une fois installée, l'appli s'ouvre en plein écran et marche sans réseau.
 
 ## Mettre le site en ligne (GitHub Pages)
 
