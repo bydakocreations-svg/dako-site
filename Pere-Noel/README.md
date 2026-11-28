@@ -20,7 +20,11 @@ Tirage au sort de Noël pour la famille ou les amis. Application web installable
 - **Android (Chrome)** : bouton « Installer l'appli sur ce téléphone » en bas de la première page, ou menu du navigateur, « Installer l'application ».
 - **iPhone (Safari)** : bouton Partager, puis « Sur l'écran d'accueil ».
 
-Une fois installée, l'appli s'ouvre en plein écran et marche sans réseau.
+Une fenêtre propose l'installation à la première ouverture (« Plus tard » la masque pendant 14 jours). Une fois installée, l'appli s'ouvre en plein écran et marche sans réseau.
+
+## Partager l'appli
+
+Après un tirage, une fenêtre propose de partager l'appli avec les copains : envoi sur WhatsApp, copie du lien ou code à scanner. Le bouton « Partager l'appli avec les copains » reste disponible sur la première page et en bas de l'écran de résultat.
 
 ## Mettre le site en ligne (GitHub Pages)
 
@@ -43,6 +47,10 @@ L'installation et le mode hors ligne ne fonctionnent qu'en `https://`, ce que Gi
 ## Mises à jour
 
 La page se met à jour toute seule quand l'appareil a du réseau. Si besoin de vider l'ancien cache, changer le numéro `VERSION` au début de `sw.js`.
+
+## Changer l'adresse du site
+
+Le code à scanner est calculé pour `https://bydakocreations-svg.github.io/dako-site/Pere-Noel/`. Si l'adresse change (nom de domaine, autre dossier), le code n'est plus affiché ; le lien WhatsApp et la copie du lien, eux, suivent automatiquement la nouvelle adresse.
 
 ## Confidentialité
 
